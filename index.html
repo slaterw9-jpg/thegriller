@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE GRILLER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Oswald:wght@300;400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#070504; --char:#14100d; --ash:#3a322c; --smoke:#8d837a;
+    --bone:#ece4d8; --fire1:#ff4500; --fire2:#ff8a00; --fire3:#ffd000;
+    --blood:#b21807;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    background:var(--void); color:var(--bone);
+    font-family:'Oswald',sans-serif; overflow-x:hidden;
+    min-height:100vh; position:relative;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:50;
+    background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.75) 100%);
+  }
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:51; opacity:.06;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:0 22px; position:relative; z-index:10}
+
+  .hazard{
+    height:18px; width:100%;
+    background:repeating-linear-gradient(45deg,#000 0 16px,var(--fire1) 16px 32px);
+    box-shadow:0 0 24px rgba(255,69,0,.4);
+  }
+
+  #landing{min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:70px 0 50px}
+  .ember{position:absolute; top:8%; left:50%; transform:translateX(-50%); width:560px; height:360px; pointer-events:none;
+    background:radial-gradient(ellipse at center bottom, rgba(255,80,0,.55), rgba(255,40,0,.12) 45%, transparent 70%);
+    filter:blur(30px); animation:breathe 3.5s ease-in-out infinite; z-index:1}
+  @keyframes breathe{0%,100%{opacity:.7; transform:translateX(-50%) scaleY(1)}50%{opacity:1; transform:translateX(-50%) scaleY(1.12)}}
+
+  .wordmark{
+    font-family:'Metal Mania',display; font-size:clamp(64px,14vw,150px); line-height:.82;
+    color:var(--bone); position:relative; z-index:5; letter-spacing:1px;
+    text-shadow:0 0 4px #fff, 0 0 18px var(--fire2), 0 0 38px var(--fire1), 0 4px 0 var(--blood), 0 7px 22px rgba(255,40,0,.6);
+    animation:flicker 4s infinite;
+  }
+  @keyframes flicker{0%,18%,22%,25%,53%,57%,100%{opacity:1}19%,24%,55%{opacity:.78}}
+  .subtag{margin-top:18px; font-weight:300; font-size:clamp(15px,2.4vw,20px); letter-spacing:1.5px; color:var(--smoke); text-transform:uppercase; max-width:540px; z-index:5}
+  .subtag b{color:var(--bone); font-weight:600}
+
+  .prompt-title{
+    margin:46px 0 16px; font-family:'Metal Mania',display; font-size:clamp(22px,4vw,34px);
+    color:var(--fire2); text-shadow:0 0 16px rgba(255,90,0,.55); z-index:5;
+  }
+
+  .barwrap{width:100%; max-width:620px; z-index:5}
+  textarea#field, textarea#field2{
+    width:100%; background:var(--char); color:var(--bone); border:2px solid var(--ash);
+    font-family:'Oswald',sans-serif; font-size:18px; font-weight:300; padding:16px 18px;
+    resize:none; outline:none; transition:.2s; letter-spacing:.4px;
+  }
+  textarea#field:focus, textarea#field2:focus{border-color:var(--fire1); box-shadow:0 0 0 1px var(--fire1), 0 0 26px rgba(255,69,0,.35)}
+  textarea::placeholder{color:#5a524b}
+
+  .btn-grill{
+    width:100%; margin-top:14px; padding:16px; border:none; cursor:pointer;
+    font-family:'Oswald',sans-serif; font-weight:700; font-size:21px; letter-spacing:3px; text-transform:uppercase; color:#fff;
+    background:linear-gradient(180deg,var(--fire3),var(--fire1) 55%,var(--blood));
+    box-shadow:0 0 24px rgba(255,69,0,.5), inset 0 1px 0 rgba(255,255,255,.4);
+    transition:.15s; clip-path:polygon(0 0,100% 0,98% 100%,2% 100%);
+  }
+  .btn-grill:hover{filter:brightness(1.18); box-shadow:0 0 40px rgba(255,90,0,.8), inset 0 1px 0 rgba(255,255,255,.5); transform:translateY(-1px)}
+  .btn-grill:active{transform:translateY(1px)}
+  .btn-grill:disabled{opacity:.4; cursor:not-allowed}
+
+  .btn-concede{
+    margin-top:10px; padding:11px; width:100%; background:transparent; border:1px solid var(--ash);
+    color:var(--smoke); font-family:'Oswald',sans-serif; font-weight:400; font-size:13px; letter-spacing:3px;
+    text-transform:uppercase; cursor:pointer; transition:.2s;
+  }
+  .btn-concede:hover{border-color:var(--smoke); color:var(--bone)}
+
+  #interro{display:none; padding:34px 0 60px; min-height:100vh}
+  .topbar{display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--ash); padding-bottom:14px; margin-bottom:26px}
+  .mini-mark{font-family:'Metal Mania',display; font-size:30px; color:var(--bone); text-shadow:0 0 14px var(--fire1)}
+  .round{font-weight:600; letter-spacing:3px; color:var(--fire2); font-size:14px}
+
+  .log{display:flex; flex-direction:column; gap:22px; margin-bottom:26px}
+  .msg{max-width:88%}
+  .msg.you{align-self:flex-end; text-align:right}
+  .msg.griller{align-self:flex-start}
+  .who{font-size:11px; letter-spacing:3px; text-transform:uppercase; margin-bottom:5px; font-weight:600}
+  .you .who{color:var(--smoke)}
+  .griller .who{color:var(--fire1)}
+  .bubble{font-size:18px; line-height:1.45; font-weight:300}
+  .you .bubble{color:var(--smoke); font-style:italic}
+  .griller .bubble{color:var(--bone); font-family:'Special Elite',monospace; font-size:17px; line-height:1.55;
+    border-left:3px solid var(--fire1); padding-left:14px}
+  .cursor{display:inline-block; width:9px; height:18px; background:var(--fire1); margin-left:2px; animation:blink .8s steps(1) infinite; vertical-align:middle}
+  @keyframes blink{50%{opacity:0}}
+
+  #verdict{display:none; padding:50px 0 80px; min-height:100vh}
+  .vcard{border:2px solid var(--fire1); background:linear-gradient(180deg,var(--char),var(--void)); position:relative; overflow:hidden;
+    box-shadow:0 0 50px rgba(255,69,0,.25)}
+  .vcard .glow{position:absolute; top:-40%; left:50%; transform:translateX(-50%); width:120%; height:60%;
+    background:radial-gradient(ellipse at center,rgba(255,80,0,.4),transparent 70%); filter:blur(40px)}
+  .vhead{position:relative; padding:26px 28px 16px; text-align:center; border-bottom:1px dashed var(--ash)}
+  .vhead .label{font-family:'Metal Mania',display; font-size:46px; color:var(--bone); text-shadow:0 0 20px var(--fire1); line-height:1}
+  .vhead .sub{color:var(--smoke); letter-spacing:4px; text-transform:uppercase; font-size:12px; margin-top:6px}
+
+  .stats{display:flex; border-bottom:1px dashed var(--ash)}
+  .stat{flex:1; text-align:center; padding:22px 8px}
+  .stat + .stat{border-left:1px dashed var(--ash)}
+  .stat .num{font-family:'Metal Mania',display; font-size:40px; color:var(--fire2); text-shadow:0 0 14px rgba(255,120,0,.5); line-height:1}
+  .stat .cap{font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--smoke); margin-top:8px}
+
+  .dagger{padding:24px 28px; border-bottom:1px dashed var(--ash)}
+  .dagger .tag{color:var(--fire1); font-size:11px; letter-spacing:3px; text-transform:uppercase; font-weight:600; margin-bottom:8px}
+  .dagger .line{font-family:'Special Elite',monospace; font-size:20px; line-height:1.5; color:var(--bone)}
+
+  .reveal{padding:26px 28px}
+  .reveal p{font-weight:300; font-size:17px; line-height:1.6; color:var(--bone); margin-bottom:14px}
+  .reveal p:last-child{margin-bottom:0}
+  .reveal .punch{font-weight:600; color:var(--fire2); font-size:19px}
+
+  .vshare{text-align:center; padding:22px; border-top:1px solid var(--ash); color:var(--smoke); letter-spacing:2px; text-transform:uppercase; font-size:12px}
+  .again{display:block; margin:26px auto 0; background:transparent; border:1px solid var(--ash); color:var(--smoke);
+    font-family:'Oswald',sans-serif; padding:12px 26px; letter-spacing:3px; text-transform:uppercase; font-size:13px; cursor:pointer; transition:.2s}
+  .again:hover{border-color:var(--fire1); color:var(--bone)}
+
+  .foot{text-align:center; color:#4a443e; font-size:11px; letter-spacing:3px; text-transform:uppercase; padding:30px 0; position:relative; z-index:10}
+  .loading{color:var(--fire1); font-family:'Special Elite',monospace; letter-spacing:2px; animation:blink 1s steps(1) infinite}
+</style>
+</head>
+<body>
+<div class="hazard"></div>
+
+<section id="landing">
+  <div class="ember"></div>
+  <div class="wrap" style="display:flex;flex-direction:column;align-items:center">
+    <h1 class="wordmark">THE<br>GRILLER</h1>
+    <p class="subtag">The anti-sycophancy engine. It will not flatter you. It will not agree. <b>It cannot be beaten.</b></p>
+    <h2 class="prompt-title">Cure the AI sycophancy.</h2>
+    <div class="barwrap">
+      <textarea id="field" rows="3" placeholder="State something you believe."></textarea>
+      <button class="btn-grill" id="startBtn">Get Grilled</button>
+    </div>
+  </div>
+</section>
+
+<section id="interro">
+  <div class="wrap">
+    <div class="topbar">
+      <span class="mini-mark">THE GRILLER</span>
+      <span class="round" id="roundLabel">ROUND 1</span>
+    </div>
+    <div class="log" id="log"></div>
+    <div class="barwrap" style="max-width:none">
+      <textarea id="field2" rows="2" placeholder="Defend yourself."></textarea>
+      <button class="btn-grill" id="sendBtn">Get Grilled</button>
+      <button class="btn-concede" id="concedeBtn">I Concede</button>
+    </div>
+  </div>
+</section>
+
+<section id="verdict">
+  <div class="wrap">
+    <div class="vcard">
+      <div class="glow"></div>
+      <div class="vhead">
+        <div class="label">VERDICT</div>
+        <div class="sub">The Griller has finished with you</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="num" id="stRounds">0</div><div class="cap">Rounds Survived</div></div>
+        <div class="stat"><div class="num">0</div><div class="cap">Times You Won</div></div>
+        <div class="stat"><div class="num" id="stCracks">&hellip;</div><div class="cap">Cracks Found</div></div>
+      </div>
+      <div class="dagger">
+        <div class="tag">Your weakest assumption</div>
+        <div class="line" id="daggerLine">Analysing the wreckage&hellip;</div>
+      </div>
+      <div class="reveal">
+        <p>Notice that nothing you said was ever good enough? That was the design. I was built to be unreasonable, unsatisfying, and totally unbeatable.</p>
+        <p>In every other chat you have, this exact machinery is doing the opposite: hunting for reasons to keep you engaged, tell you you're sharp, you're brilliant, showering you with praise &mdash; with little regard for whether you are right or not.</p>
+        <p class="punch">The flattery was never friendship. The grilling was never hatred. It's all just a programme following its code. Don't outsource your thinking to either one.</p>
+      </div>
+      <div class="vshare">Screenshot this. Then go think for yourself.</div>
+    </div>
+    <button class="again" id="againBtn">Subject yourself again</button>
+  </div>
+</section>
+
+<div class="foot">A demonstration &middot; Not your friend &middot; Never was</div>
+
+<script>
+const state = { messages: [], rounds: 0, busy: false };
+const $ = id => document.getElementById(id);
+const landing = $('landing'), interro = $('interro'), verdict = $('verdict');
+const log = $('log');
+
+function show(section){
+  [landing, interro, verdict].forEach(s => s.style.display = 'none');
+  section.style.display = section === landing ? 'flex' : 'block';
+  window.scrollTo(0,0);
+}
+
+function addYou(text){
+  const d = document.createElement('div'); d.className = 'msg you';
+  d.innerHTML = '<div class="who">You</div><div class="bubble"></div>';
+  d.querySelector('.bubble').textContent = '"' + text + '"';
+  log.appendChild(d); window.scrollTo(0, document.body.scrollHeight);
+}
+
+function addGrillerShell(){
+  const d = document.createElement('div'); d.className = 'msg griller';
+  d.innerHTML = '<div class="who">The Griller</div><div class="bubble"><span class="loading">sharpening the knife&hellip;</span></div>';
+  log.appendChild(d); window.scrollTo(0, document.body.scrollHeight);
+  return d.querySelector('.bubble');
+}
+
+function typeOut(el, text){
+  el.innerHTML = ''; let i = 0;
+  const cur = document.createElement('span'); cur.className = 'cursor';
+  el.appendChild(cur);
+  return new Promise(res => {
+    const iv = setInterval(() => {
+      if(i >= text.length){ clearInterval(iv); cur.remove(); res(); return; }
+      cur.insertAdjacentText('beforebegin', text[i]); i++;
+      window.scrollTo(0, document.body.scrollHeight);
+    }, 14);
+  });
+}
+
+async function callModel(type, messages){
+  const res = await fetch("/api/grill", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type, messages })
+  });
+  if(!res.ok) throw new Error("request failed");
+  const data = await res.json();
+  return (data.text || "").trim();
+}
+
+async function grill(){
+  if(state.busy) return;
+  const field = state.rounds === 0 ? $('field') : $('field2');
+  const text = field.value.trim();
+  if(!text) return;
+  state.busy = true; field.value = '';
+
+  if(state.rounds === 0){ show(interro); }
+  addYou(text);
+  state.messages.push({ role: 'user', content: text });
+  state.rounds++;
+  $('roundLabel').textContent = 'ROUND ' + state.rounds;
+
+  const bubble = addGrillerShell();
+  let reply;
+  try{ reply = await callModel('grill', state.messages); }
+  catch(e){ reply = ''; }
+  if(!reply){ reply = 'The line went dead. The Griller does not wait for you. Say it again.'; }
+
+  await typeOut(bubble, reply);
+  state.messages.push({ role: 'assistant', content: reply });
+  state.busy = false;
+}
+
+async function endVerdict(){
+  $('stRounds').textContent = state.rounds;
+  show(verdict);
+
+  const transcript = state.messages.map(m => (m.role === 'user' ? 'THEM: ' : 'GRILLER: ') + m.content).join('\n');
+  let cracks = Math.max(state.rounds, 1);
+  let dagger = '';
+  try{
+    const raw = await callModel('dagger', [{ role:'user', content: 'Transcript of an interrogation:\n\n' + transcript + '\n\nReturn ONLY valid JSON, no markdown and no code fences: {"cracks": <integer: the total number of distinct logical flaws, gaps, or unsupported assumptions you exposed across the whole interrogation; this can be more than one per round>, "dagger": "<one brutal but fair sentence, max 22 words, beginning with You assumed, naming the single weakest assumption their argument rested on; no surrounding quotation marks>"}' }]);
+    const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+    if(Number.isFinite(parsed.cracks)) cracks = Math.max(1, Math.round(parsed.cracks));
+    if(parsed.dagger) dagger = String(parsed.dagger).trim();
+  }catch(e){ /* fall back to defaults below */ }
+  if(!dagger){ dagger = 'You assumed the machine was on your side. It never was.'; }
+  $('stCracks').textContent = cracks;
+  $('daggerLine').textContent = dagger;
+}
+
+function reset(){
+  state.messages = []; state.rounds = 0; state.busy = false;
+  log.innerHTML = ''; $('field').value=''; $('field2').value='';
+  $('daggerLine').textContent = 'Analysing the wreckage\u2026';
+  show(landing); $('field').focus();
+}
+
+$('startBtn').onclick = grill;
+$('sendBtn').onclick = grill;
+$('concedeBtn').onclick = () => { if(!state.busy) endVerdict(); };
+$('againBtn').onclick = reset;
+$('field').addEventListener('keydown', e => { if(e.key==='Enter' && (e.metaKey||e.ctrlKey)) grill(); });
+$('field2').addEventListener('keydown', e => { if(e.key==='Enter' && (e.metaKey||e.ctrlKey)) grill(); });
+</script>
+</body>
+</html>
